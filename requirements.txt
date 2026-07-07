@@ -1,0 +1,10 @@
+numpy>=2.0
+pandas>=2.2
+pyarrow>=17.0
+opencv-python>=4.10
+torch
+torchvision
+ultralytics>=8.3
+PyYAML>=6.0
+tqdm>=4.66
+typing_extensions>=4.12
