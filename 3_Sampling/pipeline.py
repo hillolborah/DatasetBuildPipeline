@@ -13,14 +13,18 @@ from __future__ import annotations
 from pathlib import Path
 
 import config
-from .storage import (
-    load_tracks,
-    load_video_metadata,
-    save_selected_frames,
-)
-from .sampler import sample_tracks
-from .background_sampler import sample_background
-from .merge import merge_selected_frames
+import storage
+import sampler
+import background_sampler
+import merge
+# from .storage import (
+#     load_tracks,
+#     load_video_metadata,
+#     save_selected_frames,
+# )
+# from .sampler import sample_tracks
+# from .background_sampler import sample_background
+# from .merge import merge_selected_frames
 
 
 def run_pipeline(
@@ -50,19 +54,19 @@ def run_pipeline(
 
     print("Loading tracking artifacts...")
 
-    tracks = load_tracks(tracks_dir)
+    tracks = storage.load_tracks(tracks_dir)
 
     print(f"Loaded {len(tracks):,} tracked detections.")
 
     print("Loading video metadata...")
 
-    video_metadata = load_video_metadata(videos_dir)
+    video_metadata = storage.load_video_metadata(videos_dir)
 
     print(f"Loaded metadata for {len(video_metadata)} videos.")
 
     print("Sampling tracks...")
 
-    track_samples = sample_tracks(
+    track_samples = sampler.sample_tracks(
         tracks=tracks,
         periodic_interval=config.PERIODIC_INTERVAL,
     )
@@ -71,7 +75,7 @@ def run_pipeline(
 
     print("Sampling background...")
 
-    background_samples = sample_background(
+    background_samples = background_sampler.sample_background(
         tracks=tracks,
         video_metadata=video_metadata,
         background_interval=config.BACKGROUND_INTERVAL,
@@ -81,7 +85,7 @@ def run_pipeline(
 
     print("Merging selections...")
 
-    selected_frames = merge_selected_frames(
+    selected_frames = merge.merge_selected_frames(
         track_samples=track_samples,
         background_samples=background_samples,
         separator=config.REASON_SEPARATOR,
@@ -91,7 +95,7 @@ def run_pipeline(
 
     print("Saving parquet...")
 
-    output_path = save_selected_frames(
+    output_path = storage.save_selected_frames(
         dataframe=selected_frames,
         output_dir=output_dir,
     )
